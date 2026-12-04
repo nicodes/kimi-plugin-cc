@@ -1,7 +1,9 @@
 name: Pull Request CI
 
+run-name: "${{ case(github.event.pull_request.draft == true, format('Draft PR #{0} \u00b7 ', github.event.pull_request.number), '') }}${{ github.event.pull_request.title || github.event.head_commit.message || github.ref_name }}"
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -11,7 +13,8 @@ permissions:
 
 jobs:
   ci:
-    name: CI
+    if: "${{ (github.event.pull_request.draft != true) }}"
+    name: "${{ case(github.event.pull_request.draft == true, 'Draft - ', '') }}CI"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
